@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mochi the Fox — Idle Companion</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ======= Character Creation ======= -->
+<div id="creation-screen" class="modal-screen hidden">
+  <div class="creation-card">
+    <div class="big-portrait happy">🦊</div>
+    <h1>Welcome!</h1>
+    <p class="muted">A little fox needs a name. What will you call your companion?</p>
+    <div class="name-row">
+      <input id="name-input" type="text" maxlength="18" placeholder="Mochi" />
+      <button id="name-confirm" class="btn primary">Start</button>
+    </div>
+    <p class="hint">2–18 characters. Letters, spaces, hyphens, or apostrophes.</p>
+  </div>
+</div>
+
+<!-- ======= Top Bar ======= -->
+<header id="topbar">
+  <div class="brand">
+    <span class="brand-portrait" id="brand-portrait">🦊</span>
+    <span class="brand-name" id="brand-name">—</span>
+  </div>
+  <nav id="tabs">
+    <button class="tab active" data-tab="home">Home</button>
+    <button class="tab" data-tab="library">Library</button>
+    <button class="tab" data-tab="jobs">Jobs</button>
+    <button class="tab" data-tab="shop">Shop</button>
+    <button class="tab" data-tab="stats">Stats</button>
+  </nav>
+  <div class="money-pill"><span class="coin">⛁</span> <span id="money-display">0.00</span></div>
+</header>
+
+<!-- ======= Active Event Banner ======= -->
+<div id="event-banner" class="hidden">
+  <span class="event-icon">✨</span>
+  <span id="event-banner-text"></span>
+</div>
+
+<!-- ======= Achievement Toasts ======= -->
+<div id="toast-stack"></div>
+
+<main id="app">
+
+  <!-- ======= HOME PANEL ======= -->
+  <section class="panel active" data-panel="home">
+    <div class="home-grid">
+
+      <div class="card portrait-card">
+        <div id="big-portrait" class="big-portrait normal">🦊</div>
+        <div class="state-label" id="state-label">Idle at Home</div>
+        <div class="task-timer" id="task-timer">—</div>
+      </div>
+
+      <div class="card stats-card">
+        <h2>Needs</h2>
+        <div class="stat-row" data-stat="hunger">
+          <div class="stat-head"><span>🍖 Hunger</span><span id="hunger-val">80</span></div>
+          <div class="bar"><div id="hunger-bar" class="bar-fill orange"></div></div>
+        </div>
+        <div class="stat-row" data-stat="energy">
+          <div class="stat-head"><span>⚡ Energy</span><span id="energy-val">70</span></div>
+          <div class="bar"><div id="energy-bar" class="bar-fill yellow"></div></div>
+        </div>
+        <div class="stat-row" data-stat="mood">
+          <div class="stat-head"><span>💜 Mood</span><span id="mood-val">60</span></div>
+          <div class="bar"><div id="mood-bar" class="bar-fill blue"></div></div>
+        </div>
+        <div class="stat-row" data-stat="affection">
+          <div class="stat-head"><span>💗 Affection</span><span id="affection-val">50</span></div>
+          <div class="bar"><div id="affection-bar" class="bar-fill pink"></div></div>
+        </div>
+      </div>
+
+      <div class="card level-card">
+        <h2>Progression</h2>
+        <div class="lvl-line"><span>General Level</span><strong id="gen-level">1</strong></div>
+        <div class="bar"><div id="gen-xp-bar" class="bar-fill purple"></div></div>
+        <div class="xp-detail muted" id="gen-xp-detail">0 / 50 XP</div>
+        <div class="lvl-line"><span>Total Books Read</span><strong id="total-books">0</strong></div>
+      </div>
+
+      <div class="card actions-card">
+        <h2>Quick Actions</h2>
+        <div class="action-grid">
+          <button class="btn feed" data-action="open-feed">🍖 Feed</button>
+          <button class="btn read" data-action="open-read">📖 Read</button>
+          <button class="btn work" data-action="open-work">💼 Work</button>
+          <button class="btn rest" data-action="open-rest">🛌 Rest</button>
+        </div>
+        <div class="action-context muted" id="action-context">Choose an action for your pet.</div>
+        <div class="context-actions">
+          <button class="btn danger hidden" id="cancel-rest-btn">Cancel Rest (no bonus)</button>
+          <button class="btn danger hidden" id="bring-home-btn">Bring Home</button>
+          <button class="btn danger hidden" id="cancel-reading-home-btn">Cancel Reading (no reward)</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ======= LIBRARY PANEL ======= -->
+  <section class="panel" data-panel="library">
+    <div class="card">
+      <h2>📖 Library — 12 Books</h2>
+      <p class="muted">Unlock with money, then read to gain XP and domain knowledge.</p>
+      <div id="book-grid" class="book-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======= JOBS PANEL ======= -->
+  <section class="panel" data-panel="jobs">
+    <div class="card">
+      <h2>💼 Jobs — Earn While You Study</h2>
+      <p class="muted">Working continues until hunger or energy runs out (or you bring your pet home).</p>
+      <div class="job-current-bar">
+        <div id="job-current" class="job-empty">No pet is working right now.</div>
+      </div>
+      <div id="job-grid" class="job-grid"></div>
+    </div>
+  </section>
+
+  <!-- ======= SHOP PANEL ======= -->
+  <section class="panel" data-panel="shop">
+    <div class="shop-grid">
+      <div class="card">
+        <h2>🍖 Food Market</h2>
+        <p class="muted">Buy food for your inventory, or feed your pet directly when they're home.</p>
+        <div id="food-grid" class="food-grid"></div>
+      </div>
+      <div class="card">
+        <h2>📚 Book Unlocks</h2>
+        <p class="muted">Spend money to permanently unlock a book for your library.</p>
+        <div id="book-unlock-grid" class="book-unlock-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= STATS PANEL ======= -->
+  <section class="panel" data-panel="stats">
+    <div class="stats-grid">
+      <div class="card">
+        <h2>📚 Knowledge Domains</h2>
+        <div id="domain-grid" class="domain-grid"></div>
+      </div>
+      <div class="card">
+        <h2>🏆 Achievements <span id="ach-count" class="muted">(0/20)</span></h2>
+        <div id="achievement-grid" class="achievement-grid"></div>
+      </div>
+      <div class="card">
+        <h2>📊 Lifetime Totals</h2>
+        <ul class="totals">
+          <li><span>Total Books Read</span><strong id="total-books-stat">0</strong></li>
+          <li><span>Total Reading Time</span><strong id="total-reading-time">0s</strong></li>
+          <li><span>Total Work Time</span><strong id="total-work-time">0s</strong></li>
+          <li><span>Total Money Earned</span><strong id="total-money">0.00</strong></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ======= Feed Modal ======= -->
+<div id="feed-modal" class="modal hidden" data-modal="feed">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close>×</button>
+    <h2>🍖 Feed Your Pet</h2>
+    <div id="feed-only-at-home" class="warning hidden">Your pet must be at home to eat.</div>
+    <div id="feed-grid" class="food-grid compact"></div>
+  </div>
+</div>
+
+<!-- ======= Rest Modal ======= -->
+<div id="rest-modal" class="modal hidden" data-modal="rest">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close>×</button>
+    <h2>🛌 Rest</h2>
+    <div class="rest-options">
+      <div class="rest-opt card">
+        <h3>Short Nap</h3>
+        <p class="muted">5 minutes. +4 Mood at the end.</p>
+        <button class="btn primary" id="rest-short">Start Short Nap</button>
+      </div>
+      <div class="rest-opt card">
+        <h3>Full Rest</h3>
+        <p class="muted">15 minutes. +10 Mood, +1 Affection if Hunger ≥ 30.</p>
+        <button class="btn primary" id="rest-full">Start Full Rest</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Choose Book Modal ======= -->
+<div id="book-pick-modal" class="modal hidden" data-modal="book-pick">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close>×</button>
+    <h2>📖 Pick a Book</h2>
+    <div id="book-pick-restrictions" class="warning hidden"></div>
+    <div id="book-pick-grid" class="book-grid compact"></div>
+  </div>
+</div>
+
+<!-- ======= Read In Progress Modal ======= -->
+<div id="read-progress-modal" class="modal hidden" data-modal="read-progress">
+  <div class="modal-bg" data-close></div>
+  <div class="modal-card">
+    <button class="modal-close" data-close>×</button>
+    <h2>📖 Currently Reading</h2>
+    <div id="read-progress-content"></div>
+    <div class="modal-actions">
+      <button class="btn danger" id="cancel-reading">Cancel Reading</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Offline Summary Modal ======= -->
+<div id="offline-modal" class="modal hidden" data-modal="offline">
+  <div class="modal-bg"></div>
+  <div class="modal-card wide">
+    <button class="modal-close" data-close>×</button>
+    <h2>🌙 While You Were Away</h2>
+    <div id="offline-summary"></div>
+    <div class="modal-actions">
+      <button class="btn primary" data-close>Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Achievement Toast Container ======= -->
+<div id="toast-container"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
